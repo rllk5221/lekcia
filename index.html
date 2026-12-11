@@ -1,0 +1,1324 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Единый интерактивный конспект курса фронтенда: 7 лекций с видео, теорией, примерами кода и тестом.">
+    <title>Фронтенд · 7 лекций с видео</title>
+    <style>
+        :root{
+            --ink:#070b16;--ink2:#0b1122;--surface:#101a31;--surface2:#16223d;
+            --line:#26375c;--line2:#33487a;
+            --cyan:#00e5ff;--blue:#4d7cff;--magenta:#ff2d95;--lime:#a3ff12;
+            --amber:#ffb020;--red:#ff4757;--green:#2ee59d;
+            --text:#eef3ff;--muted:#9aa7c7;--dim:#6c7a9e;
+            --grad:linear-gradient(120deg,var(--cyan),var(--blue) 38%,var(--magenta) 72%,var(--amber));
+            --r-lg:20px;--r-md:14px;--r-sm:9px;
+            --shadow:0 16px 50px rgba(0,0,0,.45);
+            --nav-h:68px;
+            --mono:"JetBrains Mono","Fira Code",Consolas,monospace;
+            --sans:Inter,"Segoe UI",system-ui,-apple-system,sans-serif;
+        }
+        *{box-sizing:border-box;margin:0;padding:0}
+        html{scroll-behavior:smooth;scroll-padding-top:calc(var(--nav-h) + 16px)}
+        body{
+            font-family:var(--sans);background:var(--ink);color:var(--text);
+            line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased;
+        }
+        ::selection{background:var(--magenta);color:#fff}
+        ::-webkit-scrollbar{width:11px}
+        ::-webkit-scrollbar-track{background:var(--ink2)}
+        ::-webkit-scrollbar-thumb{background:linear-gradient(var(--blue),var(--magenta));border-radius:99px;border:3px solid var(--ink2)}
+        a{color:inherit}
+        button,input,select,textarea{font:inherit;color:inherit}
+        button{cursor:pointer}
+        img{max-width:100%;display:block}
+        code,pre{font-family:var(--mono)}
+
+        .bg{position:fixed;inset:0;z-index:-2;overflow:hidden;pointer-events:none}
+        .bg::before{
+            content:"";position:absolute;inset:0;
+            background:
+                radial-gradient(60% 50% at 12% 8%,rgba(0,229,255,.14),transparent 60%),
+                radial-gradient(50% 45% at 88% 18%,rgba(255,45,149,.12),transparent 60%),
+                radial-gradient(55% 55% at 50% 92%,rgba(163,255,18,.09),transparent 62%),
+                linear-gradient(180deg,var(--ink),var(--ink2) 55%,var(--ink));
+        }
+        .grain{position:fixed;inset:0;z-index:-1;opacity:.05;pointer-events:none;
+            background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.9'/%3E%3C/svg%3E")}
+
+        .nav{
+            position:fixed;top:0;left:0;right:0;height:var(--nav-h);z-index:100;
+            display:flex;align-items:center;gap:18px;padding:0 clamp(14px,4vw,40px);
+            background:rgba(7,11,22,.78);backdrop-filter:blur(18px);
+            border-bottom:1px solid rgba(51,72,122,.55);
+        }
+        .brand{display:flex;align-items:center;gap:11px;text-decoration:none;flex:0 0 auto}
+        .brand-mark{
+            width:38px;height:38px;border-radius:11px;background:var(--grad);
+            display:grid;place-items:center;font-weight:900;color:#06101c;
+            box-shadow:0 0 24px rgba(0,229,255,.35);
+        }
+        .brand-text{display:flex;flex-direction:column;line-height:1.1}
+        .brand-text b{font-size:.92rem;letter-spacing:.04em}
+        .brand-text span{font-size:.7rem;color:var(--muted)}
+        .nav-links{display:flex;gap:3px;margin-left:auto;align-items:center;flex-wrap:wrap}
+        .nav-links a{
+            text-decoration:none;font-size:.82rem;color:var(--muted);
+            padding:8px 11px;border-radius:99px;transition:.2s;white-space:nowrap;
+            border:1px solid transparent;
+        }
+        .nav-links a:hover{color:var(--text);background:rgba(77,124,255,.14)}
+        .nav-links a.active{color:#06101c;background:var(--grad);font-weight:700}
+        .progress-line{position:absolute;left:0;bottom:-1px;height:2px;width:0;background:var(--grad);box-shadow:0 0 10px var(--cyan)}
+        .menu-btn{
+            display:none;margin-left:auto;background:rgba(22,34,61,.9);
+            border:1px solid var(--line2);border-radius:11px;width:42px;height:42px;
+        }
+        .menu-btn span,.menu-btn span::before,.menu-btn span::after{
+            display:block;width:20px;height:2px;background:var(--text);margin:0 auto;
+            position:relative;transition:.25s;
+        }
+        .menu-btn span::before,.menu-btn span::after{content:"";position:absolute;left:0}
+        .menu-btn span::before{top:-6px}
+        .menu-btn span::after{top:6px}
+        .menu-btn[aria-expanded="true"] span{background:transparent}
+        .menu-btn[aria-expanded="true"] span::before{transform:translateY(6px) rotate(45deg)}
+        .menu-btn[aria-expanded="true"] span::after{transform:translateY(-6px) rotate(-45deg)}
+
+        main{padding-top:var(--nav-h)}
+        .wrap{width:min(1160px,calc(100% - 32px));margin:0 auto}
+        section{padding:clamp(56px,8vw,100px) 0;position:relative}
+        .eyebrow{
+            display:inline-flex;align-items:center;gap:9px;font-family:var(--mono);
+            font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;
+            color:var(--cyan);margin-bottom:14px;
+        }
+        .eyebrow::before{content:"";width:24px;height:2px;background:var(--grad);border-radius:2px}
+        h1,h2,h3,h4{line-height:1.15;letter-spacing:-.02em}
+        h1{font-size:clamp(2.2rem,5.6vw,4.4rem);font-weight:900}
+        h2{font-size:clamp(1.7rem,3.6vw,2.6rem);font-weight:850;margin-bottom:12px}
+        h3{font-size:1.15rem;font-weight:750}
+        h4{font-size:.98rem;font-weight:750}
+        .lead{font-size:clamp(1rem,1.5vw,1.14rem);color:var(--muted);max-width:760px}
+        .grad-text{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+        .section-head{margin-bottom:34px}
+
+        .btn{
+            display:inline-flex;align-items:center;justify-content:center;gap:8px;
+            padding:12px 20px;border-radius:12px;border:1px solid transparent;
+            font-weight:750;text-decoration:none;font-size:.9rem;
+            transition:transform .16s,box-shadow .16s,background .16s,border-color .16s;
+        }
+        .btn:hover{transform:translateY(-2px)}
+        .btn:active{transform:translateY(0)}
+        .btn-primary{background:var(--grad);color:#06101c;box-shadow:0 8px 28px rgba(0,229,255,.22)}
+        .btn-ghost{background:rgba(22,34,61,.7);border-color:var(--line2);color:var(--text)}
+        .btn-ghost:hover{border-color:var(--cyan)}
+        .btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+        .btn-sm{padding:8px 14px;font-size:.8rem;border-radius:10px}
+
+        .card{
+            background:linear-gradient(160deg,rgba(22,34,61,.78),rgba(13,20,38,.86));
+            border:1px solid var(--line);border-radius:var(--r-lg);padding:22px;
+            box-shadow:0 10px 36px rgba(0,0,0,.22);
+        }
+        .grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+        .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+        .grid-auto{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+
+        .badge{
+            display:inline-flex;align-items:center;gap:5px;padding:4px 10px;
+            border-radius:99px;font-size:.7rem;font-weight:750;letter-spacing:.03em;
+            border:1px solid;white-space:nowrap;
+        }
+        .badge.html{color:var(--cyan);border-color:rgba(0,229,255,.4);background:rgba(0,229,255,.09)}
+        .badge.css{color:var(--magenta);border-color:rgba(255,45,149,.4);background:rgba(255,45,149,.09)}
+        .badge.js{color:var(--lime);border-color:rgba(163,255,18,.4);background:rgba(163,255,18,.09)}
+        .badge.dom{color:var(--amber);border-color:rgba(255,176,32,.4);background:rgba(255,176,32,.09)}
+        .badge.api{color:var(--blue);border-color:rgba(77,124,255,.45);background:rgba(77,124,255,.1)}
+        .badge.arch{color:#c084fc;border-color:rgba(192,132,252,.4);background:rgba(192,132,252,.09)}
+
+        .table-wrap{overflow:auto;border:1px solid var(--line);border-radius:var(--r-md);background:rgba(7,11,22,.35)}
+        table{width:100%;border-collapse:collapse;font-size:.88rem}
+        th,td{padding:11px 14px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+        th{background:rgba(22,34,61,.7);font-weight:750;font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);position:sticky;top:0}
+        tr:last-child td{border-bottom:none}
+        tbody tr:hover{background:rgba(77,124,255,.07)}
+        td code{background:rgba(7,11,22,.7);padding:2px 7px;border-radius:6px;font-size:.82rem;border:1px solid var(--line2);color:#cfe0ff}
+
+        pre.code{
+            background:#060a14;border:1px solid var(--line);border-radius:var(--r-md);
+            padding:16px;font-size:.78rem;line-height:1.75;color:#cfe0ff;
+            overflow:auto;max-height:420px;white-space:pre-wrap;word-break:break-word;
+        }
+        .code-head{
+            display:flex;align-items:center;justify-content:space-between;gap:10px;
+            background:rgba(22,34,61,.8);border:1px solid var(--line);border-bottom:none;
+            border-radius:var(--r-md) var(--r-md) 0 0;padding:9px 14px;
+        }
+        .code-head span{font-family:var(--mono);font-size:.72rem;color:var(--dim)}
+        .copy-btn{
+            background:rgba(0,229,255,.1);border:1px solid rgba(0,229,255,.35);
+            color:var(--cyan);border-radius:7px;padding:5px 10px;font-size:.72rem;
+            font-weight:700;transition:.2s;
+        }
+        .copy-btn:hover{background:rgba(0,229,255,.2)}
+        .code-head + pre.code{border-radius:0 0 var(--r-md) var(--r-md)}
+
+        .hero{padding-top:clamp(30px,6vw,60px)}
+        .hero-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center}
+        .hero h1{margin-bottom:20px}
+        .hero .lead{margin-bottom:26px}
+        .hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:30px}
+        .hero-stats{display:flex;gap:10px;flex-wrap:wrap}
+        .stat{background:rgba(16,26,49,.72);border:1px solid var(--line);border-radius:var(--r-md);padding:12px 16px;min-width:118px}
+        .stat b{display:block;font-size:1.4rem;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+        .stat span{font-size:.76rem;color:var(--muted)}
+
+        /* ЛЕКЦИИ */
+        .lectures-list{display:flex;flex-direction:column;gap:14px}
+        .lecture{
+            background:linear-gradient(160deg,rgba(22,34,61,.78),rgba(13,20,38,.86));
+            border:1px solid var(--line);border-radius:var(--r-lg);
+            overflow:hidden;transition:border-color .2s;
+        }
+        .lecture:hover{border-color:var(--line2)}
+        .lecture-header{
+            display:flex;align-items:center;gap:14px;padding:18px 22px;
+            cursor:pointer;user-select:none;transition:background .2s;
+        }
+        .lecture-header:hover{background:rgba(77,124,255,.06)}
+        .lecture-header .num{
+            width:36px;height:36px;border-radius:10px;background:var(--grad);
+            display:grid;place-items:center;font-weight:900;font-size:.9rem;color:#06101c;
+            flex:0 0 auto;
+        }
+        .lecture-header .meta{flex:1}
+        .lecture-header .meta h3{font-size:1.05rem;margin-bottom:2px}
+        .lecture-header .meta p{font-size:.8rem;color:var(--muted)}
+        .lecture-header .check-wrap{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+        .lecture-header .check-wrap input{accent-color:var(--lime);width:18px;height:18px;cursor:pointer}
+        .lecture-header .check-wrap label{font-size:.76rem;color:var(--muted);cursor:pointer}
+        .lecture-header .chevron{
+            width:28px;height:28px;border-radius:50%;border:1px solid var(--line2);
+            display:grid;place-items:center;font-size:.8rem;color:var(--muted);
+            transition:transform .3s,background .2s;flex:0 0 auto;
+        }
+        .lecture.open .lecture-header .chevron{transform:rotate(180deg);background:rgba(0,229,255,.12);border-color:var(--cyan);color:var(--cyan)}
+        .lecture-body{
+            display:none;padding:0 22px 22px;border-top:1px solid var(--line);
+        }
+        .lecture.open .lecture-body{display:block}
+        .lecture-body .inner{padding-top:18px}
+
+        .video-wrap{
+            position:relative;padding-bottom:56.25%;height:0;overflow:hidden;
+            border-radius:var(--r-md);border:1px solid var(--line);margin-bottom:18px;
+            background:#060a14;
+        }
+        .video-wrap iframe{
+            position:absolute;top:0;left:0;width:100%;height:100%;border:none;
+        }
+
+        .lecture-section{margin-bottom:20px}
+        .lecture-section h4{
+            color:var(--cyan);font-size:.9rem;text-transform:uppercase;
+            letter-spacing:.06em;margin-bottom:8px;font-family:var(--mono);
+        }
+        .lecture-section p{font-size:.9rem;color:var(--muted);margin-bottom:8px}
+        .lecture-section ul{list-style:none;padding-left:0;display:flex;flex-direction:column;gap:6px;font-size:.9rem;color:var(--muted)}
+        .lecture-section ul li{padding-left:18px;position:relative}
+        .lecture-section ul li::before{content:"▹";position:absolute;left:0;color:var(--cyan)}
+
+        .summary-box{
+            background:rgba(0,229,255,.06);border:1px solid rgba(0,229,255,.25);
+            border-radius:var(--r-md);padding:14px 18px;
+        }
+        .summary-box h4{color:var(--cyan);margin-bottom:6px}
+        .summary-box ul{list-style:none;padding-left:0;display:flex;flex-direction:column;gap:4px;font-size:.88rem;color:#cfe0ff}
+        .summary-box ul li{padding-left:18px;position:relative}
+        .summary-box ul li::before{content:"✓";position:absolute;left:0;color:var(--green);font-weight:700}
+
+        /* ПЛАН 90 ДНЕЙ */
+        .plan-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+        .plan-day{
+            background:rgba(16,26,49,.7);border:1px solid var(--line);
+            border-radius:var(--r-md);padding:16px;
+        }
+        .plan-day h4{color:var(--cyan);font-size:.85rem;margin-bottom:6px}
+        .plan-day p{font-size:.82rem;color:var(--muted)}
+
+        /* ТЕСТ */
+        .quiz-wrap{max-width:760px;margin:0 auto}
+        .quiz-q{margin-bottom:24px}
+        .quiz-q p{font-weight:650;margin-bottom:10px;font-size:.95rem}
+        .quiz-options{display:flex;flex-direction:column;gap:7px}
+        .quiz-options label{
+            display:flex;align-items:flex-start;gap:9px;padding:10px 14px;
+            background:rgba(16,26,49,.6);border:1px solid var(--line);
+            border-radius:var(--r-sm);font-size:.88rem;cursor:pointer;transition:.2s;
+        }
+        .quiz-options label:hover{border-color:var(--line2)}
+        .quiz-options input[type=radio]{margin-top:3px;accent-color:var(--cyan);flex:0 0 auto}
+        .quiz-options label.correct{border-color:var(--green);background:rgba(46,229,157,.1)}
+        .quiz-options label.wrong{border-color:var(--red);background:rgba(255,71,87,.1)}
+        .quiz-result{
+            margin-top:18px;padding:14px 18px;border-radius:var(--r-md);
+            font-weight:700;text-align:center;display:none;
+        }
+        .quiz-result.show{display:block}
+        .quiz-result.pass{background:rgba(46,229,157,.12);border:1px solid var(--green);color:var(--green)}
+        .quiz-result.fail{background:rgba(255,71,87,.12);border:1px solid var(--red);color:var(--red)}
+
+        /* ПРОГРЕСС */
+        .progress-card{
+            background:rgba(16,26,49,.7);border:1px solid var(--line);
+            border-radius:var(--r-md);padding:18px;margin-bottom:24px;
+        }
+        .progress-card p{font-size:.85rem;color:var(--muted);margin-bottom:8px}
+        .plan-bar{height:14px;border-radius:99px;background:rgba(7,11,22,.7);border:1px solid var(--line);overflow:hidden}
+        .plan-bar i{display:block;height:100%;background:var(--grad);width:0;transition:width .5s}
+        .progress-card .nums{display:flex;justify-content:space-between;font-size:.8rem;color:var(--dim);margin-top:6px}
+
+        /* ПОДВАЛ */
+        footer{border-top:1px solid var(--line);padding:36px 0 50px;background:rgba(7,11,22,.6)}
+        .footer-grid{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center}
+        .footer-grid p{color:var(--muted);font-size:.84rem}
+
+        .mt-12{margin-top:12px}
+        .mt-16{margin-top:16px}
+        .mt-24{margin-top:24px}
+        .hint{font-size:.8rem;color:var(--dim);margin-top:8px}
+        .toast{
+            position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);z-index:200;
+            background:rgba(16,26,49,.96);border:1px solid var(--cyan);border-radius:11px;
+            padding:11px 18px;font-size:.85rem;font-weight:650;box-shadow:0 10px 36px rgba(0,0,0,.5);
+            opacity:0;visibility:hidden;transition:.25s;max-width:90vw;
+        }
+        .toast.show{opacity:1;visibility:visible;transform:translate(-50%,0)}
+        :focus-visible{outline:3px solid var(--amber);outline-offset:2px;border-radius:6px}
+
+        @media(max-width:980px){
+            .hero-grid,.grid-2,.grid-3,.plan-grid{grid-template-columns:1fr}
+            .nav-links{
+                position:fixed;top:var(--nav-h);left:0;right:0;flex-direction:column;align-items:stretch;gap:5px;
+                background:rgba(7,11,22,.97);backdrop-filter:blur(20px);padding:14px;
+                border-bottom:1px solid var(--line2);transform:translateY(-130%);transition:transform .3s ease;
+            }
+            .nav-links.open{transform:translateY(0)}
+            .nav-links a{padding:12px 15px;border-radius:11px}
+            .menu-btn{display:grid;place-items:center}
+            .brand-text span{display:none}
+        }
+        @media(max-width:600px){
+            :root{--nav-h:62px}
+            section{padding:52px 0}
+            .table-wrap{border-radius:var(--r-sm)}
+            th,td{padding:9px 10px;font-size:.82rem}
+            .lecture-header{flex-wrap:wrap;gap:10px}
+            .lecture-header .check-wrap{order:3;width:100%}
+        }
+        @media(prefers-reduced-motion:reduce){
+            *,::before,::after{animation-duration:.001ms !important;animation-iteration-count:1 !important;transition-duration:.001ms !important;scroll-behavior:auto !important}
+        }
+    </style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+
+<header class="nav">
+    <a class="brand" href="#hero" aria-label="В начало конспекта">
+        <span class="brand-mark">FE</span>
+        <span class="brand-text"><b>FRONTEND COURSE</b><span>7 лекций · видео · тест</span></span>
+    </a>
+    <button class="menu-btn" id="menuBtn" type="button" aria-expanded="false" aria-controls="navLinks" aria-label="Открыть меню"><span></span></button>
+    <nav class="nav-links" id="navLinks" aria-label="Разделы конспекта">
+        <a href="#lectures">Лекции</a>
+        <a href="#plan">План 90 дней</a>
+        <a href="#quiz">Тест</a>
+    </nav>
+    <div class="progress-line" id="progressLine"></div>
+</header>
+
+<main>
+    <!-- HERO -->
+    <section class="hero" id="hero">
+        <div class="wrap hero-grid">
+            <div>
+                <span class="eyebrow">Единый конспект · 7 лекций</span>
+                <h1>Фронтенд: от <span class="grad-text">тега</span> до <span class="grad-text">архитектуры</span></h1>
+                <p class="lead">Семь структурированных лекций с видеоуроками, теорией, примерами кода и мини-резюме. Прогресс сохраняется, в конце — тест из 10 вопросов.</p>
+                <div class="hero-actions">
+                    <a class="btn btn-primary" href="#lectures">К лекциям <span aria-hidden="true">→</span></a>
+                    <a class="btn btn-ghost" href="#quiz">Пройти тест</a>
+                </div>
+                <div class="hero-stats">
+                    <div class="stat"><b>7</b><span>лекций</span></div>
+                    <div class="stat"><b>7</b><span>видеоуроков</span></div>
+                    <div class="stat"><b>55</b><span>пунктов прогресса</span></div>
+                </div>
+            </div>
+            <div class="card">
+                <div class="code-head"><span>roadmap.js</span><button class="copy-btn" type="button" data-copy="#heroCode">Скопировать</button></div>
+                <pre class="code" id="heroCode">const roadmap = [
+  "HTML: структура и семантика",
+  "CSS: стилизация и макет",
+  "JavaScript: основы",
+  "DOM и события",
+  "Асинхронность и API",
+  "Архитектура и состояния UI",
+  "Публикация и доступность"
+];
+
+// Прогресс сохраняется в localStorage
+// 55 пунктов внутри лекций</pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- ЛЕКЦИИ -->
+    <section id="lectures">
+        <div class="wrap">
+            <div class="section-head">
+                <span class="eyebrow">01 · Лекции</span>
+                <h2>Семь шагов — семь лекций</h2>
+                <p class="lead">Раскройте шторку, посмотрите видео, изучите теорию и отметьте пункты. Прогресс обновляется автоматически.</p>
+            </div>
+
+            <div class="progress-card">
+                <p>Общий прогресс по 55 пунктам лекций</p>
+                <div class="plan-bar"><i id="lectureProgressBar"></i></div>
+                <div class="nums">
+                    <span id="lectureProgressText">0 из 55</span>
+                    <span id="lectureProgressPct">0%</span>
+                </div>
+            </div>
+
+            <div class="lectures-list" id="lecturesList"></div>
+        </div>
+    </section>
+
+    <!-- ПЛАН 90 ДНЕЙ -->
+    <section id="plan">
+        <div class="wrap">
+            <div class="section-head">
+                <span class="eyebrow">02 · План на 90 дней</span>
+                <h2>Как пройти курс без выгорания</h2>
+                <p class="lead">Три месяца по одному модулю за декаду. Лекции можно проходить в любом темпе.</p>
+            </div>
+            <div class="plan-grid">
+                <div class="plan-day">
+                    <h4>Дни 1–30 · Фундамент</h4>
+                    <p>Лекции 1–2: HTML и CSS. Свёрстайте статическую страницу-визитку, опубликуйте на GitHub Pages.</p>
+                </div>
+                <div class="plan-day">
+                    <h4>Дни 31–60 · Поведение</h4>
+                    <p>Лекции 3–4: JavaScript и DOM. Добавьте интерактив: фильтры, формы, динамические списки.</p>
+                </div>
+                <div class="plan-day">
+                    <h4>Дни 61–90 · Данные и архитектура</h4>
+                    <p>Лекции 5–7: fetch, состояния, архитектура. Соберите мини-приложение с API и пройдите тест.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ТЕСТ -->
+    <section id="quiz">
+        <div class="wrap">
+            <div class="section-head">
+                <span class="eyebrow">03 · Итоговый тест</span>
+                <h2>10 вопросов по всем лекциям</h2>
+                <p class="lead">Выберите один вариант в каждом вопросе. Результат покажется сразу.</p>
+            </div>
+            <div class="quiz-wrap" id="quizWrap"></div>
+            <div class="quiz-result" id="quizResult"></div>
+            <button class="btn btn-primary mt-16" id="quizResetBtn" type="button">Пройти заново</button>
+        </div>
+    </section>
+</main>
+
+<footer>
+    <div class="wrap footer-grid">
+        <div>
+            <p><b style="color:var(--text)">Фронтенд · 7 лекций с видео</b></p>
+            <p style="margin-top:6px">HTML, CSS, JavaScript, DOM, API, архитектура и публикация. Прогресс и тест.</p>
+        </div>
+        <div style="display:flex;gap:14px;flex-wrap:wrap">
+            <a href="#lectures" style="color:var(--muted);text-decoration:none;font-size:.84rem">Лекции</a>
+            <a href="#plan" style="color:var(--muted);text-decoration:none;font-size:.84rem">План</a>
+            <a href="#quiz" style="color:var(--muted);text-decoration:none;font-size:.84rem">Тест</a>
+        </div>
+    </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+    "use strict";
+    var $ = function (s, r) { return (r || document).querySelector(s); };
+    var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+
+    var toastEl = $("#toast");
+    var toastTimer = null;
+    function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { toastEl.classList.remove("show"); }, 2200);
+    }
+
+    /* ---------- Меню и прогресс-линия ---------- */
+    var menuBtn = $("#menuBtn");
+    var navLinks = $("#navLinks");
+    var progressLine = $("#progressLine");
+
+    function closeMenu() {
+        navLinks.classList.remove("open");
+        menuBtn.setAttribute("aria-expanded", "false");
+        menuBtn.setAttribute("aria-label", "Открыть меню");
+    }
+    menuBtn.addEventListener("click", function () {
+        var open = navLinks.classList.toggle("open");
+        menuBtn.setAttribute("aria-expanded", String(open));
+        menuBtn.setAttribute("aria-label", open ? "Закрыть меню" : "Открыть меню");
+    });
+    $$(".nav-links a").forEach(function (a) { a.addEventListener("click", closeMenu); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape") closeMenu(); });
+
+    var sections = $$("main section[id]");
+    var navMap = {};
+    $$(".nav-links a").forEach(function (a) {
+        var id = a.getAttribute("href").slice(1);
+        navMap[id] = a;
+    });
+    function onScroll() {
+        var y = window.scrollY;
+        var h = document.documentElement.scrollHeight - window.innerHeight;
+        progressLine.style.width = (h > 0 ? (y / h) * 100 : 0) + "%";
+        var current = "";
+        for (var i = 0; i < sections.length; i++) {
+            if (y >= sections[i].offsetTop - 140) current = sections[i].id;
+        }
+        Object.keys(navMap).forEach(function (id) {
+            navMap[id].classList.toggle("active", id === current);
+        });
+    }
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+
+    /* ---------- Копирование кода ---------- */
+    $$("[data-copy]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+            var target = $(btn.getAttribute("data-copy"));
+            if (!target) return;
+            var text = target.textContent;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(function () { showToast("Скопировано"); }, function () { showToast("Не удалось скопировать"); });
+            } else { showToast("Копирование не поддерживается"); }
+        });
+    });
+
+    /* ============================================================
+       ДАННЫЕ ЛЕКЦИЙ
+       ============================================================ */
+    var LECTURES = [
+        {
+            id: "lec1",
+            title: "HTML: структура и семантика",
+            subtitle: "Скелет документа, теги, атрибуты, доступность",
+            badge: "html",
+            video: "https://www.youtube.com/embed/BfChGU_yC4A",
+            videoTitle: "Основы HTML для начинающих",
+            theory: [
+                "<b>HTML</b> (HyperText Markup Language) — язык разметки, который описывает <b>структуру</b> веб-страницы. Браузер читает HTML и строит из него DOM-дерево.",
+                "Каждый документ начинается с <code>&lt;!DOCTYPE html&gt;</code> — это объявление стандарта HTML5. Корневой элемент — <code>&lt;html&gt;</code> с атрибутом <code>lang</code>.",
+                "<b>Семантика</b> — использование тегов по смыслу: <code>&lt;header&gt;</code>, <code>&lt;nav&gt;</code>, <code>&lt;main&gt;</code>, <code>&lt;section&gt;</code>, <code>&lt;article&gt;</code>, <code>&lt;footer&gt;</code>. Это помогает поисковикам и скринридерам.",
+                "Обязательные мета-теги: <code>charset=\"UTF-8\"</code> (кодировка) и <code>name=\"viewport\"</code> (мобильная адаптация).",
+                "Атрибут <code>alt</code> у изображений обязателен: он озвучивается скринридером и показывается, если картинка не загрузилась."
+            ],
+            code: `<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Моя страница</title>
+</head>
+<body>
+  <header>
+    <nav aria-label="Главное меню">
+      <a href="#about">Обо мне</a>
+    </nav>
+  </header>
+  <main>
+    <h1>Привет, мир!</h1>
+    <p>Это семантическая разметка.</p>
+    <img src="avatar.jpg" alt="Фото автора" width="200" height="200">
+  </main>
+  <footer>
+    <p>&copy; 2025</p>
+  </footer>
+</body>
+</html>`,
+            summary: [
+                "HTML — это структура, а не оформление.",
+                "Семантические теги улучшают доступность и SEO.",
+                "charset и viewport — обязательные мета-теги.",
+                "alt у изображений обязателен."
+            ],
+            checkpoints: [
+                "Понимаю, что такое DOCTYPE и зачем он нужен",
+                "Знаю обязательные теги head: charset, viewport, title",
+                "Использую семантические теги: header, nav, main, footer",
+                "Умею правильно вкладывать теги (без пересечений)",
+                "Добавляю alt к изображениям",
+                "Понимаю разницу между блочными и строчными элементами",
+                "Могу объяснить, зачем нужен атрибут lang",
+                "Знаю, что такое одиночные теги (img, input, br)"
+            ]
+        },
+        {
+            id: "lec2",
+            title: "CSS: стилизация и макет",
+            subtitle: "Каскад, селекторы, блочная модель, Flexbox и Grid",
+            badge: "css",
+            video: "https://www.youtube.com/embed/WpridlBQmdk",
+            videoTitle: "CSS для начинающих",
+            theory: [
+                "<b>CSS</b> (Cascading Style Sheets) отвечает за <b>оформление</b>: цвета, шрифты, отступы, расположение элементов.",
+                "<b>Каскад</b> — это механизм, который решает, какое правило применится, если несколько правил конфликтуют. <b>Специфичность</b> селектора определяет его «вес».",
+                "<b>Блочная модель</b> состоит из <code>content</code>, <code>padding</code>, <code>border</code> и <code>margin</code>. Свойство <code>box-sizing: border-box</code> включает padding и border в ширину элемента.",
+                "<b>Flexbox</b> — одномерная раскладка (в строку или колонку). <b>Grid</b> — двумерная сетка. Оба инструмента — основа современной вёрстки.",
+                "Адаптивность достигается через <b>медиа-запросы</b> и относительные единицы измерения (<code>rem</code>, <code>%</code>, <code>vw</code>, <code>vh</code>)."
+            ],
+            code: `/* Блочная модель */
+.card {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 400px;
+  padding: 20px;
+  border: 1px solid #ccc;
+  margin: 0 auto;
+}
+
+/* Flexbox: центрирование */
+.flex-center {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Grid: сетка из 3 колонок */
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+/* Медиа-запрос */
+@media (max-width: 768px) {
+  .grid-3 {
+    grid-template-columns: 1fr;
+  }
+}`,
+            summary: [
+                "CSS управляет оформлением, каскад решает конфликты.",
+                "box-sizing: border-box упрощает расчёт размеров.",
+                "Flexbox — для строк/колонок, Grid — для сеток.",
+                "Адаптивность — через медиа-запросы и относительные единицы."
+            ],
+            checkpoints: [
+                "Понимаю, что такое каскад и специфичность",
+                "Знаю разницу между padding и margin",
+                "Использую box-sizing: border-box",
+                "Умею строить раскладку на Flexbox",
+                "Умею строить сетку на Grid",
+                "Пишу медиа-запросы для мобильных",
+                "Использую относительные единицы (rem, %, vw)",
+                "Понимаю, как работают псевдоклассы :hover, :focus"
+            ]
+        },
+        {
+            id: "lec3",
+            title: "JavaScript: основы",
+            subtitle: "Переменные, типы, условия, функции, массивы",
+            badge: "js",
+            video: "https://www.youtube.com/embed/CxgOKJh4zWE",
+            videoTitle: "JavaScript для начинающих",
+            theory: [
+                "<b>JavaScript</b> — язык программирования, который оживляет страницу: реагирует на события, меняет DOM, загружает данные.",
+                "Переменные объявляются через <code>const</code> (по умолчанию) и <code>let</code> (если значение будет меняться). <code>var</code> устарел.",
+                "Основные типы данных: <code>string</code>, <code>number</code>, <code>boolean</code>, <code>null</code>, <code>undefined</code>, <code>object</code>, <code>array</code>.",
+                "<b>Шаблонные строки</b> используют обратные кавычки и <code>${...}</code> — это удобнее конкатенации.",
+                "Условия <code>if / else if / else</code> и циклы <code>for</code>, <code>while</code> управляют потоком выполнения. Функции позволяют переиспользовать код."
+            ],
+            code: `const name = "Иван";
+let age = 25;
+const isStudent = true;
+
+// Шаблонная строка
+const greeting = \`Привет, \${name}! Тебе \${age} лет.\`;
+
+// Условие
+if (age >= 18) {
+  console.log("Совершеннолетний");
+} else {
+  console.log("Несовершеннолетний");
+}
+
+// Массив и цикл
+const skills = ["HTML", "CSS", "JS"];
+skills.forEach(function (skill) {
+  console.log("Умею: " + skill);
+});
+
+// Функция
+function greet(user) {
+  return "Привет, " + user;
+}
+console.log(greet("Анна"));`,
+            summary: [
+                "const — по умолчанию, let — если значение меняется.",
+                "Шаблонные строки удобнее конкатенации.",
+                "Условия и циклы управляют логикой.",
+                "Функции переиспользуют код."
+            ],
+            checkpoints: [
+                "Объявляю переменные через const и let",
+                "Знаю основные типы данных",
+                "Использую шаблонные строки",
+                "Пишу условия if / else if / else",
+                "Умею работать с массивами (forEach, map)",
+                "Пишу и вызываю функции",
+                "Понимаю разницу между null и undefined",
+                "Знаю, что такое объект и как читать свойства"
+            ]
+        },
+        {
+            id: "lec4",
+            title: "DOM и события",
+            subtitle: "Дерево документа, поиск элементов, обработчики",
+            badge: "dom",
+            video: "https://www.youtube.com/embed/6wJoaiK3NxI",
+            videoTitle: "JavaScript DOM с нуля",
+            theory: [
+                "<b>DOM</b> (Document Object Model) — объектное представление HTML-документа в виде дерева. Каждый тег — это узел (<code>element</code>), текст — тоже узел.",
+                "Поиск элементов: <code>document.querySelector()</code> (первый по CSS-селектору) и <code>querySelectorAll()</code> (все). Также есть <code>getElementById()</code>.",
+                "Изменение содержимого: <code>textContent</code> (безопасно, только текст) и <code>innerHTML</code> (вставляет HTML — осторожно с пользовательскими данными).",
+                "<b>События</b>: <code>addEventListener(\"click\", handler)</code> подписывает элемент на событие. Объект события содержит информацию о том, что произошло.",
+                "Главный принцип: <b>состояние храните в JavaScript</b>, а DOM отрисовывайте из состояния. Не полагайтесь только на DOM как на хранилище."
+            ],
+            code: `// Поиск элементов
+const list = document.querySelector("#todoList");
+const input = document.querySelector("#todoInput");
+const addBtn = document.querySelector("#addBtn");
+
+// Состояние
+let todos = [];
+
+function render() {
+  list.innerHTML = "";
+  todos.forEach(function (text, index) {
+    const li = document.createElement("li");
+    li.textContent = text;
+    const del = document.createElement("button");
+    del.textContent = "×";
+    del.addEventListener("click", function () {
+      todos.splice(index, 1);
+      render();
+    });
+    li.appendChild(del);
+    list.appendChild(li);
+  });
+}
+
+addBtn.addEventListener("click", function () {
+  const text = input.value.trim();
+  if (!text) return;
+  todos.push(text);
+  input.value = "";
+  render();
+});
+
+render();`,
+            summary: [
+                "DOM — дерево объектов, доступное через document.",
+                "querySelector — основной инструмент поиска.",
+                "textContent безопаснее innerHTML.",
+                "Состояние храните в JS, DOM — только отрисовка."
+            ],
+            checkpoints: [
+                "Понимаю, что такое DOM-дерево",
+                "Умею находить элементы через querySelector",
+                "Создаю элементы через createElement",
+                "Добавляю обработчики через addEventListener",
+                "Использую textContent для безопасной вставки текста",
+                "Понимаю, почему не стоит хранить состояние только в DOM",
+                "Умею удалять элементы",
+                "Могу объяснить, что такое всплытие событий"
+            ]
+        },
+        {
+            id: "lec5",
+            title: "Асинхронность и API",
+            subtitle: "fetch, промисы, async/await, JSON, обработка ошибок",
+            badge: "api",
+            video: "https://www.youtube.com/embed/klVGCxWsN2A",
+            videoTitle: "JavaScript fetch — запросы к API",
+            theory: [
+                "<b>API</b> (Application Programming Interface) — способ общения программ. В вебе чаще всего это HTTP-запросы к серверу, который возвращает данные (обычно JSON).",
+                "<b>fetch()</b> — встроенная функция браузера для HTTP-запросов. Она возвращает <b>промис</b>, который разрешается объектом <code>Response</code>.",
+                "Важно проверять <code>response.ok</code>: <code>fetch</code> не отклоняется при HTTP-ошибках (404, 500). Сетевые ошибки и HTTP-ошибки — разные вещи.",
+                "<b>async/await</b> делает асинхронный код похожим на синхронный. <code>await fetch(...)</code> ждёт ответа, <code>await response.json()</code> парсит тело.",
+                "<b>JSON</b> (JavaScript Object Notation) — текстовый формат обмена данными. <code>JSON.parse()</code> превращает строку в объект, <code>JSON.stringify()</code> — наоборот."
+            ],
+            code: `async function loadUsers() {
+  const status = document.querySelector("#status");
+  status.textContent = "Загрузка…";
+
+  try {
+    const response = await fetch(
+      "https://jsonplaceholder.typicode.com/users"
+    );
+
+    // Проверяем HTTP-статус
+    if (!response.ok) {
+      throw new Error("HTTP " + response.status);
+    }
+
+    const users = await response.json();
+    renderUsers(users);
+    status.textContent = "Загружено: " + users.length;
+  } catch (error) {
+    status.textContent = "Ошибка загрузки. Попробуйте ещё раз.";
+    console.error(error);
+  }
+}
+
+function renderUsers(users) {
+  const list = document.querySelector("#userList");
+  list.innerHTML = "";
+  users.forEach(function (user) {
+    const li = document.createElement("li");
+    li.textContent = user.name;
+    list.appendChild(li);
+  });
+}`,
+            summary: [
+                "fetch возвращает промис; проверяйте response.ok.",
+                "async/await упрощает чтение асинхронного кода.",
+                "JSON.parse и JSON.stringify — для обмена данными.",
+                "Ошибки нужно обрабатывать и показывать пользователю."
+            ],
+            checkpoints: [
+                "Понимаю, что такое API и HTTP-запрос",
+                "Умею делать fetch-запрос",
+                "Проверяю response.ok, а не только catch",
+                "Читаю JSON через response.json()",
+                "Использую async/await",
+                "Обрабатываю ошибки и показываю понятное сообщение",
+                "Не вставляю данные с сервера через innerHTML без проверки",
+                "Понимаю разницу между GET и POST"
+            ]
+        },
+        {
+            id: "lec6",
+            title: "Архитектура и состояния UI",
+            subtitle: "Разделение ответственности, модель-представление, состояния загрузки",
+            badge: "arch",
+            video: "https://www.youtube.com/embed/xZLxdts7ZW4",
+            videoTitle: "Что такое MVC и архитектура фронтенда",
+            theory: [
+                "<b>Архитектура</b> — это способ разделить код на части так, чтобы его было легко понимать и менять. Даже небольшое приложение выигрывает от разделения ответственности.",
+                "Популярный принцип — <b>разделение модели и представления</b>. Модель хранит данные и правила, представление отвечает за отрисовку. Контроллер (или обработчик) связывает их.",
+                "У интерфейса есть <b>состояния</b>: загрузка, пустота, ошибка, успех. Их нужно проектировать заранее, а не добавлять после.",
+                "Состояния должны быть доступны: загрузка объявляется через <code>aria-busy</code> и <code>role=\"status\"</code>, ошибка — через <code>role=\"alert\"</code>.",
+                "Не храните состояние только в DOM. Держите его в JavaScript-объекте и перерисовывайте представление из этого объекта."
+            ],
+            code: `// Простая архитектура: состояние → рендер
+const state = {
+  status: "idle", // idle | loading | error | success
+  items: []
+};
+
+function render() {
+  const app = document.querySelector("#app");
+  app.replaceChildren();
+
+  if (state.status === "loading") {
+    app.innerHTML = '<p role="status">Загрузка…</p>';
+    return;
+  }
+
+  if (state.status === "error") {
+    app.innerHTML = '<p role="alert">Ошибка. Попробуйте снова.</p>';
+    return;
+  }
+
+  if (state.items.length === 0) {
+    app.innerHTML = '<p>Пока пусто.</p>';
+    return;
+  }
+
+  const ul = document.createElement("ul");
+  state.items.forEach(function (item) {
+    const li = document.createElement("li");
+    li.textContent = item;
+    ul.appendChild(li);
+  });
+  app.appendChild(ul);
+}
+
+// Действие меняет состояние и вызывает render()
+function setStatus(status) {
+  state.status = status;
+  render();
+}
+
+render();`,
+            summary: [
+                "Архитектура — это разделение ответственности.",
+                "Состояние храните в JavaScript, а не только в DOM.",
+                "Проектируйте состояния: загрузка, пустота, ошибка, успех.",
+                "Состояния должны быть объявлены скринридеру."
+            ],
+            checkpoints: [
+                "Понимаю, зачем разделять модель и представление",
+                "Проектирую состояния интерфейса заранее",
+                "Использую aria-busy и role=\"status\" для загрузки",
+                "Использую role=\"alert\" для ошибок",
+                "Храню состояние в JavaScript-объекте",
+                "Перерисовываю интерфейс из состояния",
+                "Понимаю, что такое однонаправленный поток данных",
+                "Могу объяснить, почему DOM не должен быть единственным хранилищем"
+            ]
+        },
+        {
+            id: "lec7",
+            title: "Публикация и доступность",
+            subtitle: "Хостинг, HTTPS, семантика, клавиатура, ARIA",
+            badge: "html",
+            video: "https://www.youtube.com/embed/W4MIiV4nZDY",
+            videoTitle: "Публикация сайта и основы доступности",
+            theory: [
+                "Чтобы сайт стал доступен в интернете, файлы нужно разместить на <b>хостинге</b>. Для статических сайтов (HTML/CSS/JS) подойдут Netlify, GitHub Pages, Vercel, Cloudflare Pages.",
+                "<b>HTTPS</b> шифрует соединение. Современные хостинги выдают бесплатные сертификаты Let’s Encrypt автоматически. Без HTTPS браузеры помечают сайт как небезопасный.",
+                "<b>Доступность (a11y)</b> — это не только «для людей с инвалидностью». Это качество интерфейса для всех: клавиатура, контраст, понятные ошибки.",
+                "Сначала используйте <b>нативные элементы</b> (<code>&lt;button&gt;</code>, <code>&lt;label&gt;</code>, <code>&lt;input&gt;</code>). ARIA нужна только там, где нативной семантики не хватает.",
+                "Проверяйте фокус: <code>:focus-visible</code> должен быть видимым. Все интерактивные элементы должны быть достижимы с клавиатуры."
+            ],
+            code: `<!-- Доступная форма -->
+<form action="#" method="POST">
+  <label for="email">E-mail</label>
+  <input
+    type="email"
+    id="email"
+    name="email"
+    required
+    aria-describedby="email-error"
+  >
+  <p id="email-error" role="alert" hidden>
+    Введите корректный e-mail
+  </p>
+  <button type="submit">Отправить</button>
+</form>
+
+/* Видимый фокус */
+:focus-visible {
+  outline: 3px solid #ffb020;
+  outline-offset: 3px;
+  border-radius: 6px;
+}`,
+            summary: [
+                "Статический сайт можно опубликовать бесплатно на Netlify или GitHub Pages.",
+                "HTTPS обязателен; сертификаты обычно автоматические.",
+                "Доступность — это качество для всех пользователей.",
+                "Нативные элементы важнее ARIA."
+            ],
+            checkpoints: [
+                "Знаю, как опубликовать статический сайт",
+                "Понимаю, зачем нужен HTTPS",
+                "Использую label для полей формы",
+                "Связываю ошибку с полем через aria-describedby",
+                "Проверяю видимость фокуса",
+                "Все интерактивные элементы доступны с клавиатуры",
+                "Использую семантические теги для структуры",
+                "Понимаю, когда ARIA действительно нужна"
+            ]
+        }
+    ];
+
+    /* ============================================================
+       ОТРИСОВКА ЛЕКЦИЙ
+       ============================================================ */
+    var lecturesList = $("#lecturesList");
+    var STORAGE_KEY = "fe-lectures-progress-v2";
+
+    // Загрузка прогресса
+    var progress = {};
+    try {
+        progress = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}") || {};
+    } catch (e) { progress = {}; }
+
+    function saveProgress() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(progress)); } catch (e) {}
+    }
+
+    // Считаем общее количество пунктов
+    var totalCheckpoints = LECTURES.reduce(function (sum, lec) { return sum + lec.checkpoints.length; }, 0);
+    // У нас 55 пунктов (8+8+8+8+8+8+7 = 55)
+
+    var progressBar = $("#lectureProgressBar");
+    var progressText = $("#lectureProgressText");
+    var progressPct = $("#lectureProgressPct");
+
+    function updateLectureProgress() {
+        var done = 0;
+        Object.keys(progress).forEach(function (key) {
+            if (progress[key]) done++;
+        });
+        var pct = totalCheckpoints ? Math.round((done / totalCheckpoints) * 100) : 0;
+        progressBar.style.width = pct + "%";
+        progressText.textContent = done + " из " + totalCheckpoints;
+        progressPct.textContent = pct + "%";
+    }
+
+    function renderLectures() {
+        lecturesList.replaceChildren();
+
+        LECTURES.forEach(function (lec, index) {
+            var lecture = document.createElement("div");
+            lecture.className = "lecture";
+            lecture.id = lec.id;
+
+            // Заголовок
+            var header = document.createElement("div");
+            header.className = "lecture-header";
+            header.setAttribute("role", "button");
+            header.setAttribute("tabindex", "0");
+            header.setAttribute("aria-expanded", "false");
+
+            var num = document.createElement("span");
+            num.className = "num";
+            num.textContent = String(index + 1).padStart(2, "0");
+
+            var meta = document.createElement("div");
+            meta.className = "meta";
+            var h3 = document.createElement("h3");
+            h3.textContent = lec.title;
+            var p = document.createElement("p");
+            p.textContent = lec.subtitle;
+            meta.appendChild(h3);
+            meta.appendChild(p);
+
+            var checkWrap = document.createElement("div");
+            checkWrap.className = "check-wrap";
+            var lecCheck = document.createElement("input");
+            lecCheck.type = "checkbox";
+            lecCheck.id = "lec-done-" + lec.id;
+            lecCheck.checked = !!progress[lec.id + "-master"];
+            lecCheck.addEventListener("change", function (e) {
+                e.stopPropagation();
+                progress[lec.id + "-master"] = lecCheck.checked;
+                saveProgress();
+                updateLectureProgress();
+            });
+            var lecLabel = document.createElement("label");
+            lecLabel.htmlFor = "lec-done-" + lec.id;
+            lecLabel.textContent = "Изучено";
+            checkWrap.appendChild(lecCheck);
+            checkWrap.appendChild(lecLabel);
+
+            var chevron = document.createElement("span");
+            chevron.className = "chevron";
+            chevron.textContent = "▼";
+
+            header.appendChild(num);
+            header.appendChild(meta);
+            header.appendChild(checkWrap);
+            header.appendChild(chevron);
+
+            // Тело
+            var body = document.createElement("div");
+            body.className = "lecture-body";
+            var inner = document.createElement("div");
+            inner.className = "inner";
+
+            // Видео
+            var videoWrap = document.createElement("div");
+            videoWrap.className = "video-wrap";
+            var iframe = document.createElement("iframe");
+            iframe.src = lec.video;
+            iframe.title = lec.videoTitle;
+            iframe.setAttribute("allowfullscreen", "");
+            iframe.setAttribute("loading", "lazy");
+            iframe.setAttribute("allow", "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture");
+            videoWrap.appendChild(iframe);
+            inner.appendChild(videoWrap);
+
+            // Теория
+            var theorySection = document.createElement("div");
+            theorySection.className = "lecture-section";
+            var theoryH4 = document.createElement("h4");
+            theoryH4.textContent = "Теория";
+            theorySection.appendChild(theoryH4);
+            lec.theory.forEach(function (paragraph) {
+                var pEl = document.createElement("p");
+                pEl.innerHTML = paragraph;
+                theorySection.appendChild(pEl);
+            });
+            inner.appendChild(theorySection);
+
+            // Код
+            var codeSection = document.createElement("div");
+            codeSection.className = "lecture-section";
+            var codeH4 = document.createElement("h4");
+            codeH4.textContent = "Пример кода";
+            codeSection.appendChild(codeH4);
+            var codePre = document.createElement("pre");
+            codePre.className = "code";
+            codePre.textContent = lec.code;
+            codeSection.appendChild(codePre);
+            inner.appendChild(codeSection);
+
+            // Чекбоксы пунктов
+            var checkpointsSection = document.createElement("div");
+            checkpointsSection.className = "lecture-section";
+            var cpDiv = document.createElement("div");
+            cpDiv.style.display = "flex";
+            cpDiv.style.flexDirection = "column";
+            cpDiv.style.gap = "8px";
+
+            lec.checkpoints.forEach(function (cpText, cpIndex) {
+                var cpId = lec.id + "-cp-" + cpIndex;
+                var cpWrap = document.createElement("label");
+                cpWrap.style.display = "flex";
+                cpWrap.style.alignItems = "flex-start";
+                cpWrap.style.gap = "9px";
+                cpWrap.style.fontSize = ".88rem";
+                cpWrap.style.color = "var(--muted)";
+                cpWrap.style.cursor = "pointer";
+
+                var cpCheck = document.createElement("input");
+                cpCheck.type = "checkbox";
+                cpCheck.id = cpId;
+                cpCheck.style.accentColor = "var(--lime)";
+                cpCheck.style.marginTop = "3px";
+                cpCheck.checked = !!progress[cpId];
+                cpCheck.addEventListener("change", function () {
+                    progress[cpId] = cpCheck.checked;
+                    saveProgress();
+                    updateLectureProgress();
+                });
+
+                var cpLabel = document.createElement("span");
+                cpLabel.textContent = cpText;
+
+                cpWrap.appendChild(cpCheck);
+                cpWrap.appendChild(cpLabel);
+                cpDiv.appendChild(cpWrap);
+            });
+
+            checkpointsSection.appendChild(cpDiv);
+            inner.appendChild(checkpointsSection);
+
+            // Резюме
+            var summaryBox = document.createElement("div");
+            summaryBox.className = "summary-box";
+            var sumH4 = document.createElement("h4");
+            sumH4.textContent = "Мини-резюме";
+            summaryBox.appendChild(sumH4);
+            var sumUl = document.createElement("ul");
+            lec.summary.forEach(function (s) {
+                var li = document.createElement("li");
+                li.textContent = s;
+                sumUl.appendChild(li);
+            });
+            summaryBox.appendChild(sumUl);
+            inner.appendChild(summaryBox);
+
+            body.appendChild(inner);
+            lecture.appendChild(header);
+            lecture.appendChild(body);
+            lecturesList.appendChild(lecture);
+
+            // Обработчик открытия/закрытия
+            function toggleLecture() {
+                var isOpen = lecture.classList.toggle("open");
+                header.setAttribute("aria-expanded", String(isOpen));
+            }
+            header.addEventListener("click", toggleLecture);
+            header.addEventListener("keydown", function (e) {
+                if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    toggleLecture();
+                }
+            });
+        });
+
+        updateLectureProgress();
+    }
+
+    renderLectures();
+
+    /* ============================================================
+       ТЕСТ (10 ВОПРОСОВ)
+       ============================================================ */
+    var QUIZ = [
+        {
+            q: "Какой атрибут обязателен для изображения с точки зрения доступности?",
+            options: ["src", "alt", "width", "class"],
+            correct: 1
+        },
+        {
+            q: "Какое свойство CSS включает padding и border в ширину элемента?",
+            options: ["box-sizing: border-box", "display: flex", "position: relative", "overflow: hidden"],
+            correct: 0
+        },
+        {
+            q: "Что делает метод fetch()?",
+            options: ["Создаёт DOM-элемент", "Выполняет HTTP-запрос", "Парсит JSON", "Добавляет обработчик события"],
+            correct: 1
+        },
+        {
+            q: "Какой метод ищет первый элемент по CSS-селектору?",
+            options: ["getElementById", "querySelector", "querySelectorAll", "getElementsByClassName"],
+            correct: 1
+        },
+        {
+            q: "Что нужно проверить после fetch, чтобы отловить HTTP-ошибку (например, 404)?",
+            options: ["response.ok", "response.status === 200", "response.error", "response.headers"],
+            correct: 0
+        },
+        {
+            q: "Какое утверждение о состоянии и DOM верно?",
+            options: [
+                "Состояние нужно хранить только в DOM",
+                "DOM — единственное правильное место для данных",
+                "Состояние лучше хранить в JavaScript, а DOM отрисовывать из него",
+                "DOM автоматически синхронизируется с переменными"
+            ],
+            correct: 2
+        },
+        {
+            q: "Какой тег лучше всего подходит для основного содержимого страницы?",
+            options: ["div", "section", "main", "article"],
+            correct: 2
+        },
+        {
+            q: "Что такое каскад в CSS?",
+            options: [
+                "Способ подключения шрифтов",
+                "Механизм разрешения конфликтов между правилами",
+                "Анимация элементов",
+                "Сетка для раскладки"
+            ],
+            correct: 1
+        },
+        {
+            q: "Какой метод безопаснее для вставки пользовательского текста в DOM?",
+            options: ["innerHTML", "textContent", "outerHTML", "insertAdjacentHTML"],
+            correct: 1
+        },
+        {
+            q: "Зачем нужен HTTPS?",
+            options: [
+                "Чтобы сайт быстрее загружался",
+                "Чтобы шифровать соединение между браузером и сервером",
+                "Чтобы автоматически создавать DOM",
+                "Чтобы сжимать изображения"
+            ],
+            correct: 1
+        }
+    ];
+
+    var quizWrap = $("#quizWrap");
+    var quizResult = $("#quizResult");
+    var quizResetBtn = $("#quizResetBtn");
+
+    function renderQuiz() {
+        quizWrap.replaceChildren();
+        quizResult.classList.remove("show", "pass", "fail");
+        quizResult.textContent = "";
+
+        QUIZ.forEach(function (item, qIndex) {
+            var qDiv = document.createElement("div");
+            qDiv.className = "quiz-q";
+            var qP = document.createElement("p");
+            qP.textContent = (qIndex + 1) + ". " + item.q;
+            qDiv.appendChild(qP);
+
+            var optionsDiv = document.createElement("div");
+            optionsDiv.className = "quiz-options";
+
+            item.options.forEach(function (opt, oIndex) {
+                var label = document.createElement("label");
+                var radio = document.createElement("input");
+                radio.type = "radio";
+                radio.name = "q" + qIndex;
+                radio.value = oIndex;
+                radio.addEventListener("change", function () {
+                    // Подсветка правильного/неправильного
+                    var labels = optionsDiv.querySelectorAll("label");
+                    labels.forEach(function (l, i) {
+                        l.classList.remove("correct", "wrong");
+                        if (i === item.correct) l.classList.add("correct");
+                        else if (i === oIndex) l.classList.add("wrong");
+                    });
+                });
+                label.appendChild(radio);
+                var span = document.createElement("span");
+                span.textContent = opt;
+                label.appendChild(span);
+                optionsDiv.appendChild(label);
+            });
+
+            qDiv.appendChild(optionsDiv);
+            quizWrap.appendChild(qDiv);
+        });
+    }
+
+    // Подсчёт результата при изменении любого радио
+    quizWrap.addEventListener("change", function () {
+        var answered = 0;
+        var correctCount = 0;
+        QUIZ.forEach(function (item, qIndex) {
+            var selected = quizWrap.querySelector('input[name="q' + qIndex + '"]:checked');
+            if (selected) {
+                answered++;
+                if (Number(selected.value) === item.correct) correctCount++;
+            }
+        });
+        if (answered === QUIZ.length) {
+            quizResult.classList.add("show");
+            if (correctCount >= 7) {
+                quizResult.className = "quiz-result show pass";
+                quizResult.textContent = "Отлично! " + correctCount + " из " + QUIZ.length + " правильных ответов.";
+            } else {
+                quizResult.className = "quiz-result show fail";
+                quizResult.textContent = "Пока " + correctCount + " из " + QUIZ.length + ". Повторите лекции и попробуйте снова.";
+            }
+        }
+    });
+
+    quizResetBtn.addEventListener("click", renderQuiz);
+
+    renderQuiz();
+
+    /* ---------- Демо-тост (можно удалить, но оставлен для совместимости) ---------- */
+    // Если на странице есть кнопка с id="demoToastBtn", она покажет тост
+    var demoToastBtn = $("#demoToastBtn");
+    if (demoToastBtn) {
+        demoToastBtn.addEventListener("click", function () {
+            showToast("Это toast: role=status, aria-live=polite");
+        });
+    }
+
+})();
+</script>
+</body>
+</html>
